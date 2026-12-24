@@ -103,7 +103,40 @@ Hướng sửa dự kiến, chưa làm trong Base. Chỉ làm khi chủ project 
 - Module lõi: `Scripts/Core/<Domain>/`, script để gắn lên GameObject ở `Components/`, cửa sổ Odin ở `Editor/` với menu
   `Modules/<Domain>`. `DevTools` chỉ chứa công cụ chung, không chứa module.
 - Chữ dùng TMP, không dùng `Text` cũ.
-- Sự kiện: `this.RegisterListener` / `RemoveListener` / `PostEvent(EventID.X)`. Thêm sự kiện vào `EventID` với số ghi rõ.
+
+## Pool, sự kiện, Update (bắt buộc)
+
+Lõi đã có sẵn pool và event bus. Dùng chúng, không viết cái mới.
+
+**Object pool: `SimplePool2`**
+
+- Thứ sinh ra rồi mất đi nhiều lần trong lúc chơi (đạn, quái, hiệu ứng, coin bay, chữ nổi) phải lấy từ pool, không
+  `Instantiate`/`Destroy`. Thứ chỉ tạo một lần lúc dựng level hoặc mở popup thì `Instantiate` được.
+- Lấy: `SimplePool2.Spawn(prefab, pos, rot)`. Trả: `SimplePool2.Despawn(obj)`. Tạo sẵn: `PoolPreLoad(prefab, số lượng, cha)`.
+- Không tự `SetActive(false)` thay cho `Despawn`: object đang tắt thì `Despawn` bỏ qua, nó không về pool nữa.
+- Object lấy ra còn nguyên trạng thái cũ. Gọi `Init(...)` sau mỗi lần `Spawn` để đặt lại; trước `Despawn` thì `DOKill` tween.
+- `Spawn` không nhận cha. Với UI, gọi `SetParent(cha, false)` ngay sau khi lấy.
+- Load lại scene thì object trong pool mất theo scene, nhưng danh sách pool là static nên còn. Gọi `SimplePool2.ClearPool()`
+  ở dòng đầu `GamePlayController.OnAwake`.
+- Hiệu ứng hạt: gắn `ParticleFx`, `Spawn` rồi gọi `PlayPooled()`, chạy xong nó tự về pool.
+
+**Event bus: `EventDispatcher`**
+
+- `this.RegisterListener(EventID.X, Ham)`, `this.RemoveListener(...)`, `this.PostEvent(EventID.X, data)`. Thêm sự kiện vào
+  `EventID` với số ghi rõ, kèm kiểu dữ liệu gửi đi.
+- Dùng khi nơi gửi không cần biết ai nghe (coin đổi, thắng level). Cha gọi con thì gọi hàm thẳng, không qua sự kiện.
+- Đăng ký một lần trong `Init`, luôn huỷ trong `OnDestroy`. Không dùng lambda, vì không huỷ được.
+- `EventDispatcher` nằm trong scene, load lại scene là mọi đăng ký mất. Manager sống qua scene (con của `GameManager`) được
+  gửi, nhưng đừng đăng ký nghe.
+- Không gửi sự kiện mỗi frame.
+
+**Update**
+
+- Chỉ dùng `Update` cho thứ thật sự đổi mỗi frame: input, di chuyển, vật lý. Còn lại: đổi giá trị thì dùng sự kiện, chuyển
+  động thì DOTween, chờ hoặc đếm giờ thì `Awaitable`, đồng hồ đếm ngược thì `BindCooldown`.
+- Nhiều object cùng loại (đạn, quái): một manager có `Update` duyệt danh sách và gọi `Tick(dt)`, không để mỗi con một `Update`.
+- Trong `Update` không `GetComponent`, `Find`, `Camera.main`, LINQ, hay ghép chuỗi. Lấy tham chiếu một lần ở `Init`.
+- Text chỉ gán lại khi giá trị đổi.
 
 ## Làm việc thường gặp
 
