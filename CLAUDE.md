@@ -12,7 +12,7 @@ mới, DOTween Pro, Odin, Addressables, TextMesh Pro.
 - `Assets/01_<TenGame>`: code và asset riêng của game, namespace `<TenGame>`. Base không có thư mục này.
 
 Game làm từ Base nằm cùng thư mục cha: `Rotate-Rings`, `Packing-Loop`, `Sort-Streak-Color-Puzzle` (Rope Sort). Khi cần
-mẫu, xem `Rotate-Rings` trước.
+mẫu tính năng, xem `Rotate-Rings` trước; riêng thứ tự gọi code thì theo Rope Sort (xem "Thứ tự gọi code").
 
 Hướng hiện tại là gameplay. Shop, IAP, gói quà, NoAds, Lobby và Avatar đã bị xoá có chủ đích, Heart và Reward được giữ:
 đừng đề xuất thêm tính năng liveops/meta.
@@ -63,12 +63,34 @@ Các game khác nhau về cơ chế, nên lõi chỉ giữ phần không phụ t
 3. `LoadingScene` load `GamePlayScene` qua `SceneTransitionManager`.
 4. `GamePlayScene` của Base mới có Canvas, SafeArea, PopupManager và nút Setting, chưa có gameplay.
 
-Script trong scene không tự setup bằng `Awake`/`Start`. Mỗi game có một `GamePlayController : Singleton<...>`, trong
-`OnAwake` gọi `Init(...)` của từng phần theo thứ tự cha tới con. Bản mẫu: `GamePlayController.cs` của Rope Sort. Một số UI
-nhỏ của lõi (`SettingButton`, `HeartView`, `PopupTopBar`...) vẫn dùng `Awake`/`OnEnable`, cứ để vậy.
-
 Đổi scene bằng `SceneTransitionManager.Instance.LoadScene(SceneName.X)` hoặc `ReloadScene()`. Scene cần thời gian chuẩn bị
 thì gọi `HoldReveal()`, xong gọi `NotifySceneReady()` để mở màn.
+
+## Thứ tự gọi code (bắt buộc)
+
+Chủ project tự kiểm soát thứ tự chạy, nên KHÔNG dùng `Awake`/`Start`/`OnEnable` để setup.
+
+- Mỗi scene có đúng một điểm vào. Scene chơi là `GamePlayController : Singleton<...>`: trong `OnAwake`, nó gọi `Init(...)`
+  của từng phần, cha gọi con, theo thứ tự nhìn thấy được ngay trong code.
+- Script mới có `public void Init(...)`, nhận thứ nó cần qua tham số. Cha giữ tham chiếu và gọi, không tự đi tìm.
+- Đăng ký sự kiện trong `Init`, huỷ trong `OnDestroy`. `Update` không chạy khi chưa `Init`.
+- Singleton trong scene dùng `InitSingleton<T>`: cha gọi `InitInstance()` rồi `Init()`.
+- Popup dùng `Init`/`InitState` của `BaseBox`.
+- Ngoại lệ: hiệu ứng tự chạy, không phụ thuộc script khác (`UIPressScale`, `UIWobble`, `UIRotateLoop`,
+  `TMPCurvedText`...).
+
+Mẫu đúng: `GamePlayController.cs` của Rope Sort. Rotate-Rings dùng `Awake`/`OnEnable` khắp nơi, đừng chép cách đó; code lấy
+từ đó sang phải đổi về `Init`.
+
+Trong Base còn vài chỗ chưa theo: `PopupManager`, `SettingButton`, `HeartView`, `CoinView`, `PopupTopBar`, `MoreLivesBox`,
+`SafeArea`, `SplashView`. Lưu ý `PopupManager.Instance` còn null khi `GamePlayController.OnAwake` chạy nếu controller có thứ
+tự chạy sớm hơn (Rope Sort đặt -100): đừng mở popup trong `Init`.
+
+Hướng sửa dự kiến, chưa làm trong Base. Chỉ làm khi chủ project yêu cầu:
+
+1. Thêm `GamePlayController` làm điểm vào duy nhất của `GamePlayScene`.
+2. Chuyển các script ở trên sang `Init`, do cha gọi; `PopupManager` thành `InitSingleton`.
+3. `LoadingController` làm điểm vào của `LoadingScene`, gọi `Init` của `SplashView`.
 
 ## Quy ước code
 
@@ -112,6 +134,9 @@ cộng, `ShowAsync` chỉ mở popup, `ClaimAsync` làm cả hai.
 
 **Ngôn ngữ**: chữ nằm trên Google Sheet. Sửa sheet, rồi `Modules/Localization` > "Tải sheet → JSON + Keys" (phải thoát
 Play). Chữ tĩnh gắn `LocalizedTMP`, trong code dùng `LocalizationManager.Get(LocalizationKeys.X)`.
+
+**Chữ cong**: gắn `TMPCurvedText` lên object có TMP, chỉnh `arcDegrees` (dương vồng lên, âm võng xuống). `CurvedTMP` là bản
+cũ, chỉ còn `LoseBox` dùng; chữ mới dùng `TMPCurvedText`.
 
 **Scene mới**: thêm vào Build Settings và `SceneName`. Menu `OpenScene` (Alt+1, Alt+2...) tự sinh lại.
 
@@ -161,6 +186,6 @@ khác. Khi copy script, copy cả `.meta`.
 
 Tính tới 2026-12-24, game đã có mà Base chưa có:
 
-- Cả Rotate-Rings và Rope Sort: `ScreenArea` (kèm `ScreenAreaEditor`), `TMPCurvedText`, `AudioManager.Sfx` / `SfxSource` /
+- Cả Rotate-Rings và Rope Sort: `ScreenArea` (kèm `ScreenAreaEditor`), `AudioManager.Sfx` / `SfxSource` /
   `SfxStep` / `StopMusic`, `BaseBox.ShowsTopBar`, `GameConfigSO.SetLevelTest`.
 - Chỉ Rope Sort: `PopupManager.CloseAll`, `UIFlipbook`.
