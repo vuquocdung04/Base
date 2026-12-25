@@ -101,7 +101,8 @@ Hướng sửa dự kiến, chưa làm trong Base. Chỉ làm khi chủ project 
   load bằng `Resources.Load`, và khi đó khai `const RESOURCE_PATH`. `menuName` là `Base/<Domain>/...`, riêng game thì dùng
   tên game.
 - Module lõi: `Scripts/Core/<Domain>/`, script để gắn lên GameObject ở `Components/`, cửa sổ Odin ở `Editor/` với menu
-  `Modules/<Domain>`. `DevTools` chỉ chứa công cụ chung, không chứa module.
+  `Modules/<Domain>`. Công cụ Editor chung, không thuộc module nào, để ở `Scripts/Utils/Editor/` với menu `Tools/...`
+  (đang có `Tools/Build Report`).
 - Chữ dùng TMP, không dùng `Text` cũ.
 
 ## Pool, sự kiện, Update (bắt buộc)
@@ -145,8 +146,8 @@ Lõi đã có sẵn pool và event bus. Dùng chúng, không viết cái mới.
 1. Class `XBox : BaseBox` trong `Scripts/UI/Boxes/`, để ngoài namespace: `preload` tìm class theo tên trần nên không thấy
    class có namespace. Thêm `IPopupScale` nếu muốn hiệu ứng phóng to. `Init` chạy một lần, `InitState` chạy mỗi lần mở.
 2. Prefab trùng tên class, ở `Prefabs/Popups/`, gán `mainPanel`, `canvasGroup`, `closeButtons`.
-3. `Tools/DevTool` > Addressable: chọn thư mục popup, Quét, rồi "Tích & Sinh Script". Địa chỉ Addressable phải trùng tên
-   class.
+3. Chọn prefab, tích Addressable trong Inspector rồi sửa địa chỉ thành đúng tên class. Unity tự điền cả đường dẫn file, để
+   nguyên thì `Show` không tìm thấy popup.
 4. `Modules/Popup Catalog`: tự thêm dòng mới; chỉnh `preload`, độ tối nền, đóng khi bấm nền. Có nút Show để thử lúc Play.
 5. Mở: `PopupManager.Show<XBox>(box => box.Setup(...)).Forget()`. `cover: true` thì ẩn popup bên dưới, đóng xong nó hiện
    lại.
@@ -173,9 +174,8 @@ cũ, chỉ còn `LoseBox` dùng; chữ mới dùng `TMPCurvedText`.
 
 **Scene mới**: thêm vào Build Settings và `SceneName`. Menu `OpenScene` (Alt+1, Alt+2...) tự sinh lại.
 
-Không sửa tay các file tự sinh: `AudioKeys`, `RewardKeys`, `LocalizationKeys`, `PathPrefabs`, `LocalizationData.json`,
-`Assets/Editor/SceneSwitcherMenu_Generated.cs`. Chú thích đầu file `AudioKeys` và `RewardKeys` còn ghi `Tools/DevTool`, nay
-là `Modules/...`.
+Không sửa tay các file tự sinh: `AudioKeys`, `RewardKeys`, `LocalizationKeys`, `LocalizationData.json`,
+`Assets/Editor/SceneSwitcherMenu_Generated.cs`.
 
 ## Dễ nhầm
 
@@ -222,3 +222,5 @@ Tính tới 2026-12-24, game đã có mà Base chưa có:
 - Cả Rotate-Rings và Rope Sort: `ScreenArea` (kèm `ScreenAreaEditor`), `AudioManager.Sfx` / `SfxSource` /
   `SfxStep` / `StopMusic`, `BaseBox.ShowsTopBar`, `GameConfigSO.SetLevelTest`.
 - Chỉ Rope Sort: `PopupManager.CloseAll`, `UIFlipbook`.
+
+Ngược lại, Base đã bỏ `DevTools` và Toony Colors Pro (2026-12-25) nhưng cả ba game vẫn còn: đừng chép ngược về Base.

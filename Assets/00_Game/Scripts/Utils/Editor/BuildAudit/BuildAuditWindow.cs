@@ -1,15 +1,21 @@
 using System.Collections.Generic;
 using System.Linq;
 using Sirenix.OdinInspector;
+using Sirenix.OdinInspector.Editor;
+using UnityEditor;
+using UnityEngine;
 
-namespace DevTools.BuildAudit
+namespace BuildAudit
 {
-	[System.Serializable]
-	public class BuildAuditPanel : IDevToolPanel
+	public class BuildAuditWindow : OdinEditorWindow
 	{
-		public string Title => "Build Report";
-		public int Order => 0;
-		public SdfIconType Icon => SdfIconType.BarChartFill;
+		[MenuItem("Tools/Build Report")]
+		static void Open()
+		{
+			var window = GetWindow<BuildAuditWindow>();
+			window.titleContent = new GUIContent("Build Report");
+			window.minSize = new Vector2(1100, 600);
+		}
 
 		public enum SortMode
 		{
@@ -20,13 +26,10 @@ namespace DevTools.BuildAudit
 
 		BuildAuditReport _report;
 
-		[OnInspectorInit]
-		void Initialize()
+		protected override void OnEnable()
 		{
-			if (_report == null)
-			{
-				Reload();
-			}
+			base.OnEnable();
+			Reload();
 		}
 
 		[HorizontalGroup("Split", 0.64f), VerticalGroup("Split/Left")]

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using Sirenix.OdinInspector;
 
-namespace DevTools.BuildAudit
+namespace BuildAudit
 {
 	[Serializable]
 	public class BuildAuditReport
@@ -334,7 +334,7 @@ namespace DevTools.BuildAudit
 			var obj = UnityEditor.AssetDatabase.LoadMainAssetAtPath(path);
 			if (obj == null)
 			{
-				Debug.LogWarning($"[DevTools.BuildAudit] Can't locate asset at: {path}");
+				Debug.LogWarning($"[BuildAudit] Can't locate asset at: {path}");
 				return;
 			}
 

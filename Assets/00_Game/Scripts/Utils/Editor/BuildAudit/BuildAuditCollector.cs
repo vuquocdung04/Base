@@ -5,7 +5,7 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-namespace DevTools.BuildAudit
+namespace BuildAudit
 {
 	public class BuildAuditCollector : IPostprocessBuildWithReport
 	{
@@ -30,7 +30,7 @@ namespace DevTools.BuildAudit
 			BuildAuditReport data = Build(report);
 			Save(data);
 
-			Debug.Log($"[DevTools.BuildAudit] Saved size breakdown ({data.AssetCount} assets, {data.TotalReadable}) to {DataPath}");
+			Debug.Log($"[BuildAudit] Saved size breakdown ({data.AssetCount} assets, {data.TotalReadable}) to {DataPath}");
 		}
 
 		static BuildAuditReport Build(BuildReport report)
