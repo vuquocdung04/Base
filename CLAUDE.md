@@ -56,6 +56,26 @@ Các game khác nhau về cơ chế, nên lõi chỉ giữ phần không phụ t
 - Đổi tên hoặc di chuyển file từ shell: đóng Unity trước, `git mv` cả file lẫn `.meta`. Mất `.meta` là mất GUID và đứt
   mọi tham chiếu.
 
+## Tự kết nối Unity MCP
+
+Package `com.coplaydev.unity-mcp` đã có trong Base, server chạy ở `http://127.0.0.1:8080/mcp`.
+
+Cài một lần trên mỗi máy, sau đó mở Unity là tự nối, không phải bấm gì:
+
+1. Cài `uv` (server chạy bằng `uvx`).
+2. Trong Unity: `Window/MCP for Unity/Toggle MCP Window` (Ctrl+Shift+M) > tab Advanced > bật "Auto-Start Server on Editor
+   Load". Cờ này lưu theo máy nên mọi project dùng chung, mặc định tắt. Bật xong thì có tác dụng từ lần recompile hoặc lần
+   mở Unity kế tiếp. Không cần viết script tự nối.
+3. Khai cho Claude Code: `claude mcp add --transport http -s user unity-mcp http://127.0.0.1:8080/mcp`.
+
+Khi Claude cần Unity:
+
+- Tự nối trước, đừng bảo chủ project bấm. Báo lỗi kết nối lúc mở phiên thường chỉ vì Unity mở sau: cứ gọi lại một tool của
+  `unity-mcp`, Claude Code sẽ nối lại.
+- Vẫn không được thì xem Unity đã mở chưa, rồi tới cờ ở bước 2. Lúc đó mới báo chủ project, nói rõ thiếu bước nào.
+- Các project dùng chung một cổng: kiểm tra đang nối đúng project rồi mới sửa. Máy yếu, chỉ mở một Unity mỗi lúc.
+- Không nối được thì vẫn sửa code bằng file, nhưng phải nói rõ là chưa kiểm tra compile.
+
 ## Luồng chạy
 
 1. `GameManager.Bootstrap` chạy trước khi scene đầu tiên load, tự tạo prefab `Assets/00_Game/Resources/GameManager`. Vì
