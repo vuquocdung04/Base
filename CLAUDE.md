@@ -11,8 +11,9 @@ mới, DOTween Pro, Odin, Addressables, TextMesh Pro.
 - `Assets/00_Game`: phần lõi dùng chung, mọi game đều có. Thứ thêm vào đây phải dùng được cho mọi game.
 - `Assets/01_<TenGame>`: code và asset riêng của game, namespace `<TenGame>`. Base không có thư mục này.
 
-Game làm từ Base nằm cùng thư mục cha: `Rotate-Rings`, `Packing-Loop`, `Sort-Streak-Color-Puzzle` (Rope Sort). Khi cần
-mẫu tính năng, xem `Rotate-Rings` trước; riêng thứ tự gọi code thì theo Rope Sort (xem "Thứ tự gọi code").
+Game làm từ Base nằm cùng thư mục cha: `Rotate-Rings`, `Packing-Loop`, `Sort-Streak-Color-Puzzle` (Rope Sort),
+`Yarn-Sort-Craze` (Yarn Sort). Khi cần mẫu tính năng, xem `Rotate-Rings` trước; riêng thứ tự gọi code thì theo Rope Sort
+(xem "Thứ tự gọi code"), còn hiệu ứng popup và tutorial thì theo Yarn Sort.
 
 Hướng hiện tại là gameplay. Shop, IAP, gói quà, NoAds, Lobby và Avatar đã bị xoá có chủ đích, Heart và Reward được giữ:
 đừng đề xuất thêm tính năng liveops/meta.
@@ -144,7 +145,8 @@ Lõi đã có sẵn pool và event bus. Dùng chúng, không viết cái mới.
 **Thêm popup**
 
 1. Class `XBox : BaseBox` trong `Scripts/UI/Boxes/`, để ngoài namespace: `preload` tìm class theo tên trần nên không thấy
-   class có namespace. Thêm `IPopupScale` nếu muốn hiệu ứng phóng to. `Init` chạy một lần, `InitState` chạy mỗi lần mở.
+   class có namespace. Thêm `IPopupScale` để khung phóng to, và cho nội dung hiện dần (xem "Hiệu ứng popup"). `Init` chạy
+   một lần, `InitState` chạy mỗi lần mở.
 2. Prefab trùng tên class, ở `Prefabs/Popups/`, gán `mainPanel`, `canvasGroup`, `closeButtons`.
 3. Chọn prefab, tích Addressable trong Inspector rồi sửa địa chỉ thành đúng tên class. Unity tự điền cả đường dẫn file, để
    nguyên thì `Show` không tìm thấy popup.
@@ -186,15 +188,53 @@ Không sửa tay các file tự sinh: `AudioKeys`, `RewardKeys`, `LocalizationKe
 - **Nút chưa làm gì**: `WinBox.btnNext`, `LoseBox.btnTryAgain` / `btnBackToLobby`, `QuitLevelBox.btnLeave` / `btnRestart` và
   mọi nút của `CheatBox` chưa được nối trong Base, mỗi game tự nối. `EventID.LEVEL_COMPLETE` cũng chưa có nơi nào phát.
 
+## Hiệu ứng popup: hiện dần từng phần (bắt buộc)
+
+Popup không được bật cả khối một lần. Khung mở nhanh trước, rồi từng phần bên trong lần lượt nảy ra. Mẫu đúng: các popup
+của Yarn Sort (`SettingGameBox`, `BuyBoosterBox`, `ReviveBox`, `MergeTutorialBox`).
+
+Dùng `UIPopupFeel`, đã có trong Base: gắn lên gốc prefab popup, khai từng phần trong `steps`. Nhịp của Yarn Sort:
+
+| Phần | Bắt đầu | Kiểu | Thời lượng |
+|---|---|---|---|
+| Thanh tiêu đề | 0.08s | Pop | 0.32s |
+| Hình chính | 0.15 - 0.20s | Pop | 0.4s |
+| Dòng mô tả | 0.30s | Rise | 0.35s |
+| Số lượng | 0.36s | Pop | 0.3s |
+| Nút chính, nút phụ | 0.42s, 0.50s | Pop | 0.32s |
+| Nút X | 0.55s, luôn sau cùng | Pop | 0.25s |
+
+- `distance` 60. Nhiều dòng giống nhau: Setting cho mỗi dòng cách nhau 0.06s từ 0.16s, danh sách dài thì gán `list`.
+- Hiện xong mới tới chuyển động chờ: nút chính vào `wiggle`, hình chính vào `bob`.
+- Màn lớn (thắng, thua, mở booster, vật cản mới) viết `Sequence` riêng trong `InitState`, cũng hiện lần lượt. Không gắn
+  thêm `UIPopupFeel` vào các màn này.
+
+Trong Base mới có `QuitLevelBox` theo cách này, và nó tự gọi `feel.Play()` trong `InitState`. `SettingGameBox`,
+`MoreLivesBox`, `CheatBox` vẫn bật cả khối. `BaseBox` của Base chưa tự gọi `UIPopupFeel`, nên gắn script không thôi thì
+chưa chạy. Hướng sửa, chưa làm: theo `BaseBox` của Yarn Sort (lấy `UIPopupFeel` trong `Bootstrap`, `Play` ở `RunShow`, `Stop`
+ở `Suspend` và `FinishClose`), rồi bỏ lời gọi riêng trong `QuitLevelBox` để không chạy hai lần.
+
 ## Màn hình phải đổi cho mỗi game
 
 Các màn hình này trong Base còn hình và chữ của game quán nước cũ. Giữ khung và logic, thay phần nhìn theo art của game.
+Đổi art xong vẫn phải theo mục "Hiệu ứng popup".
 
 - **Thắng** (`WinBox`, `WinCelebration`, `WinDrinkItem`): nhân vật ở `Arts/Character/Cheer` và `IdleJumpHappy`, hình ở
   `Arts/UI/Win`, kiểu hoá đơn (ngày, dòng doanh thu, con dấu), chữ "Well Served!".
 - **Thua** (`LoseBox`): nhân vật khóc ở `Arts/Character/Cry`, mây mưa ở `Arts/UI/Lose`, chữ "Level Failed".
-- **Cài đặt** (`SettingGameBox`): nền, nút, icon ở `Arts/UI/Common` và `Arts/UI/Setting`. Nút Home chỉ cần khi game có màn
-  hình chính. Ẩn `btnCheat` ở bản phát hành.
+- **Popup Setting** (`SettingGameBox`): thay toàn bộ hình, gồm khung, thanh tiêu đề, công tắc bật/tắt, icon âm thanh, nhạc,
+  rung, ngôn ngữ, các nút và nút X. Hình cũ ở `Arts/UI/Common` và `Arts/UI/Setting`. Nút Home chỉ cần khi game có màn hình
+  chính. Ẩn `btnCheat` ở bản phát hành.
+- **Coin bar** (`Prefabs/UI/Coinbar`, nằm trong `TopBar`): nền, icon coin, nút cộng. Yarn Sort giữ prefab, chỉ đổi hình ngay
+  trong scene. `HeartBar` cạnh nó cũng đổi nếu game dùng tim.
+- **Hub bar** (thanh trên màn chơi): nền thanh level, phần tiến độ, ô điểm, nút Setting. Base mới có nút Setting, phần còn
+  lại theo `GameTopBar` của Yarn Sort. Game có booster thì đổi cả thanh booster ở dưới: nền thanh, nền nút, icon, huy hiệu
+  số lượng, dấu cộng, hình khoá.
+- **Tutorial level**: bàn tay, vòng chạm, nhân vật, khung thoại. Base chưa có, mẫu ở `Scripts/Tutorial` của Yarn Sort: tay chỉ
+  vào vật cần chạm, nhân vật hiện ra nói, chữ chạy dần, chạm đúng thì cả hai rút đi.
+- **Tutorial booster**: icon booster lớn, quầng sáng, nút booster, bàn tay. Base chưa có, mẫu ở `BoosterUnlockBox` và
+  `BoosterGuide` của Yarn Sort: giới thiệu booster, icon bay vào nút, màn tối đi chỉ chừa nút (`UIFocusHole`), tay chỉ nút,
+  bấm xong tay chỉ vật mẫu.
 - **Thoát level** (`QuitLevelBox`): đang ghi "QUIT AND LOSE 1 HEART", trong khi Base chưa trừ tim. Đổi chữ hoặc làm trừ tim.
 - **Loading** (`LoadingScene`, `SplashView`): nền, logo, slogan.
 - **Chữ dùng chung**: `UI.Level` đang là "Day {0}" / "Ngày {0}", đổi trên Google Sheet nếu game gọi là Level. Mỗi game nên
@@ -222,5 +262,7 @@ Tính tới 2026-12-24, game đã có mà Base chưa có:
 - Cả Rotate-Rings và Rope Sort: `ScreenArea` (kèm `ScreenAreaEditor`), `AudioManager.Sfx` / `SfxSource` /
   `SfxStep` / `StopMusic`, `BaseBox.ShowsTopBar`, `GameConfigSO.SetLevelTest`.
 - Chỉ Rope Sort: `PopupManager.CloseAll`, `UIFlipbook`.
+- Yarn Sort (xem ngày 2026-12-26): `BaseBox` tự gọi `UIPopupFeel`, `Core/Booster`, `BoosterUnlockBox`, `UIFocusHole` (kèm
+  `UIHoleRect.shader`, `UIHoleDim.mat`). `UIFocusHole` ở các game đang có ba bản khác nhau, lấy bản của Yarn Sort.
 
-Ngược lại, Base đã bỏ `DevTools` và Toony Colors Pro (2026-12-25) nhưng cả ba game vẫn còn: đừng chép ngược về Base.
+Ngược lại, Base đã bỏ `DevTools` và Toony Colors Pro (2026-12-25) nhưng cả bốn game vẫn còn: đừng chép ngược về Base.
