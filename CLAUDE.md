@@ -52,6 +52,7 @@ Các game khác nhau về cơ chế, nên lõi chỉ giữ phần không phụ t
 - Chỉ sửa đúng phạm vi được yêu cầu. Không sửa YAML của prefab/scene: làm phần code, rồi nói ngắn gọn cần kéo thả gì
   trong Editor.
 - Không tự bấm Play để test. Dừng ở mức compile sạch, không lỗi Console; chủ project tự chơi thử.
+  Ngoại lệ duy nhất: khi chủ project bảo quay video (xem "Quay video giới thiệu").
 - Không thêm comment vào code.
 - Đổi tên hoặc di chuyển file từ shell: đóng Unity trước, `git mv` cả file lẫn `.meta`. Mất `.meta` là mất GUID và đứt
   mọi tham chiếu.
@@ -286,3 +287,41 @@ Tính tới 2026-12-24, game đã có mà Base chưa có:
   `UIHoleRect.shader`, `UIHoleDim.mat`). `UIFocusHole` ở các game đang có ba bản khác nhau, lấy bản của Yarn Sort.
 
 Ngược lại, Base đã bỏ `DevTools` và Toony Colors Pro (2026-12-25) nhưng cả bốn game vẫn còn: đừng chép ngược về Base.
+
+## Quay video giới thiệu (chỉ khi chủ project bảo quay)
+
+**Mục này chỉ áp dụng khi chủ project nói rõ là cần quay video.** Ngoài lúc đó thì bỏ qua: không tự quay, không đề xuất quay,
+không bấm Play. Game dựng từ Base giữ lại mục này trong `CLAUDE.md` của nó.
+
+Bộ công cụ và cách làm từng bước: `C:/Users/s5ipa/Videos/Record/_BoCongCu/README.md`. Đọc file đó trước khi bắt đầu.
+
+**Nội dung**
+
+- Khung dọc 1080x1920, 60 hình/giây, khoảng 30 giây, cần thêm thì vẫn dưới 45 giây.
+- Mục đích là cho thấy project có gì, không làm kiểu trailer. Mở đầu chỉ có tên game.
+- Game puzzle: lối chơi, từng vật cản, từng booster, rồi một màn chia thành 2, 4, 8, 16 ô và lùi ra bức tường màn chơi với chữ
+  "100+ LEVEL" (chủ project chọn số này, không ghi số màn thật).
+- Game hành động: chỉ chiếu đánh, nổ, lái xe, đánh trùm, cắt nhanh theo nhạc. Không có dòng mô tả.
+- Game nhiều hệ thống: lướt qua từng hệ thống, kết bằng boss.
+- Không chiếu sảnh, liveops, popup thắng, trừ khi được bảo giữ.
+
+**Hình và chữ**
+
+- Chỉ có tiêu đề và một dòng mô tả ở phía trên. Cấm khoanh sáng, nhãn vàng, làm tối xung quanh, dừng hình, ở mọi loại game.
+- Dải sau chữ mờ mờ, ngả theo màu nền game. Không đen, không bỏ hẳn.
+- Bàn chơi và HUD đứng yên giữa các cảnh, chuyển cảnh bằng hoà mờ ngắn. Không chớp trắng, không giật, không cắt lúc camera đang lia.
+- Chữ không đè nhau, kể cả viền. Đoạn kết không bị cắt cụt.
+
+**Quay**
+
+- Viết kịch bản trước, kiểm tra có đủ màn để quay không. Thiếu thì báo.
+- Chỉ mở một Unity. Sao lưu save trước khi quay và trả lại sau.
+- Script quay là đồ tạm, để ở `Assets/_RecTemp/Editor`. Tắt hết vật debug.
+- Quay thử một cảnh, xem HUD đúng chỗ rồi mới quay hết. Thấy lỗi giao diện thì báo, không tự sửa scene hay prefab.
+
+**Giao và dọn**
+
+- Dựng bản nháp, xem ảnh từng cảnh, rồi mới xuất bản đầy đủ và chạy các bước kiểm tra trong README của bộ công cụ.
+- Lưu ở `C:/Users/s5ipa/Videos/Record/<TenGame>_GioiThieu_<số giây>s.mp4`, nguồn trong `PreviewVideo_<TenGame>/` cạnh đó. Có bản mới
+  thì xoá bản cũ do Claude làm.
+- Gỡ script tạm, trả lại save, đóng Unity. Phần chủ project đã làm trong project giữ nguyên. Chỉ commit khi được bảo.
